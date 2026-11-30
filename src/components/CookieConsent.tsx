@@ -39,14 +39,18 @@ function enableAnalytics() {
     window.dataLayer = window.dataLayer ?? [];
     window.gtag = window.gtag ?? ((...args) => window.dataLayer!.push(args));
     window.gtag("consent", "update", { analytics_storage: "granted" });
-    window.gtag("js", new Date());
-    window.gtag("config", GA_MEASUREMENT_ID);
 
     if (!document.querySelector("[data-moretype-analytics]")) {
         const script = document.createElement("script");
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
         script.dataset.moretypeAnalytics = "true";
+        script.onload = () => {
+            if (window.gtag) {
+                window.gtag("js", new Date());
+                window.gtag("config", GA_MEASUREMENT_ID);
+            }
+        };
         document.head.appendChild(script);
     }
 }

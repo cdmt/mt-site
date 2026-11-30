@@ -54,6 +54,11 @@ describe("CookieConsent", () => {
                 "https://www.googletagmanager.com/gtag/js?id=G-RSRRKH9C95",
             );
         });
+
+        // Simulate script onload callback
+        const script = document.querySelector("[data-moretype-analytics]") as HTMLScriptElement;
+        script.onload?.(new Event("load"));
+
         expect(window.dataLayer).toEqual([
             ["consent", "update", { analytics_storage: "granted" }],
             ["js", expect.any(Date)],
