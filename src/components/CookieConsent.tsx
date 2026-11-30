@@ -36,22 +36,25 @@ declare global {
 }
 
 function enableAnalytics() {
-    window.dataLayer = window.dataLayer ?? [];
-    window.gtag = window.gtag ?? ((...args) => window.dataLayer!.push(args));
-    window.gtag("consent", "update", { analytics_storage: "granted" });
-
     if (!document.querySelector("[data-moretype-analytics]")) {
+        window.dataLayer = window.dataLayer ?? [];
+        window.gtag = window.gtag ?? ((...args) => window.dataLayer!.push(args));
+        window.gtag("consent", "update", { analytics_storage: "granted" });
+        
         const script = document.createElement("script");
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
         script.dataset.moretypeAnalytics = "true";
-        script.onload = () => {
-            if (window.gtag) {
-                window.gtag("js", new Date());
-                window.gtag("config", GA_MEASUREMENT_ID);
-            }
-        };
         document.head.appendChild(script);
+        
+        const configScript = document.createElement("script");
+        configScript.textContent = `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}');
+        `;
+        document.head.appendChild(configScript);
     }
 }
 
